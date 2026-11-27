@@ -556,6 +556,17 @@ test('all three exports plus the on page digest share one fingerprint', () => {
   assert.ok(brief.markdown.includes(brief.digest));
 });
 
+test('Markdown export neutralizes links and raw HTML in voice names', () => {
+  const hostile = '[x](javascript:alert(1))<svg onerror=x>';
+  const brief = L.briefFor({ e: 'live-workspace', bpm: 120, voice: 0, rot: 0 }, [
+    { name: hostile, pattern: [1, 0, 0, 0] }
+  ]);
+  assert.ok(!brief.markdown.includes('[x](javascript:alert(1))'));
+  assert.ok(!brief.markdown.includes('<svg onerror=x>'));
+  assert.ok(brief.markdown.includes('\\[x\\]\\(javascript:alert\\(1\\)\\)'));
+  assert.ok(brief.markdown.includes('\\<svg onerror=x\\>'));
+});
+
 test('CSV escapes formula leading characters with a single quote', () => {
   const cells = ['=CMD()', '+SUM(A1)', '-10', '@handle', '\tlead', '=1+1'];
   for (const cell of cells) {

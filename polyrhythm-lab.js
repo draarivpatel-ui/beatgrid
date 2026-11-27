@@ -643,8 +643,12 @@
     return lines.join('\n') + '\n';
   }
 
+  function markdownText(value) {
+    return String(value).replace(/\\/g, '\\\\').replace(/[\[\]()`*_<>]/g, function (ch) { return '\\' + ch; });
+  }
+
   function markdownTableCell(value) {
-    return String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+    return markdownText(value).replace(/\|/g, '\\|');
   }
 
   function briefToMarkdown(stamped) {
@@ -662,7 +666,7 @@
       lines.push('| ' + markdownTableCell(v.name) + ' | ' + markdownTableCell(v.formula) + ' | ' + v.steps + ' | ' + v.onsets + ' | `' + v.vector + '` | `' + v.canonicalVector + '` | ' + v.evenness + ' | ' + v.syncPerOnset + ' |');
     });
     lines.push('');
-    lines.push('Rotation sweep over voice ' + stamped.sweep.voiceIndex + ' (' + stamped.sweep.voiceName + '), ' + stamped.sweep.steps + ' rotations. In-phase maxima at r = ' + stamped.sweep.inPhase.join(', ') + '; hocket minima at r = ' + stamped.sweep.hocket.join(', ') + '.');
+    lines.push('Rotation sweep over voice ' + stamped.sweep.voiceIndex + ' (' + markdownText(stamped.sweep.voiceName) + '), ' + stamped.sweep.steps + ' rotations. In-phase maxima at r = ' + stamped.sweep.inPhase.join(', ') + '; hocket minima at r = ' + stamped.sweep.hocket.join(', ') + '.');
     lines.push('');
     lines.push('| r | Coincidences | Density | Syncopation | Per onset | Mean Hamming |');
     lines.push('| --- | --- | --- | --- | --- | --- |');
