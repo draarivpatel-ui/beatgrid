@@ -1,47 +1,42 @@
 # Security Policy
 
-## Reporting a vulnerability
-
-Please report suspected security vulnerabilities privately through GitHub's
-private vulnerability reporting, which is available under the repository's
-Security tab. Alternatively, email the maintainer at the address listed in
-`CITATION.cff`.
-
-Please do not open a public issue for a security problem. We aim to
-acknowledge every report within 5 business days and to provide an assessment
-with a target fix date within 10 business days.
-
-## What to include
-
-- A description of the vulnerability and its impact
-- The affected file, function, or component
-- Steps to reproduce, including any ROM, assembly source, or input file
-- The version or commit you tested against
-- Any suggested remediation
-
 ## Scope
 
-Chipper-8 is a client-side emulator and workbench. In scope are:
+BeatGrid is a static, client-side rhythm studio. Pattern editing, cycle analysis,
+bookmark decoding, session imports, and MIDI, LilyPond, JSON, CSV, and Markdown
+exports run locally in the browser. The app has no server-side API, user accounts,
+third-party runtime dependencies, or scripted upload path.
 
-- Memory safety issues in the CPU core, such as out-of-bounds bus access
-- Assembly parsing bugs that allow arbitrary code execution in Node contexts
-- Cross-site scripting or injection through rendered workbench output
-- Any path where untrusted ROM or assembly bytes influence the DOM
+In scope are exploitable defects in the shipped app, including DOM injection
+from imported sessions, pattern data, or URL hashes; unsafe export handling; and
+unintended disclosure of local data. Hosting configuration and browser defects
+should be reported to the relevant provider as well.
 
-Out of scope are:
+## Reporting a vulnerability
 
-- Denial of service from an intentionally malformed ROM that only affects the
-  local browser tab
-- Issues in third-party dependencies (this project has none)
-- Report of missing hardening features rather than an exploitable defect
+Open the repository's Security tab. If GitHub offers "Report a vulnerability",
+use that private reporting option to submit a GitHub Security Advisory draft.
+Private vulnerability reporting availability depends on repository settings;
+this policy does not claim it is enabled.
+
+If that option is unavailable, open a GitHub issue asking for a private reporting
+channel. Do not post exploit details, sensitive inputs, or personal data in the
+public issue. Ordinary non-sensitive bugs may be reported directly as issues.
+There is no private reporting email published by this project.
+
+## What to include in a private report
+
+- The affected version or commit and browser version
+- The affected file, component, or input boundary
+- Reproduction steps with minimal, non-sensitive sample input
+- The observed impact and any suggested remediation
 
 ## Supported versions
 
-Only the latest release on `main` receives security fixes. This project is
-maintained part time, so please allow the timelines above.
+Security fixes target the latest code on `main`. Older copies should be updated.
+Response and fix timing depend on maintainer availability.
 
-## Safe harbour
+## Good-faith research
 
-We support good-faith security research. If you follow this policy, we will
-not pursue legal action against you and we will credit your report if you
-would like.
+Test on your own local copy and with data you control. Do not target other users
+or shared hosting infrastructure, publish sensitive data, or disrupt services.

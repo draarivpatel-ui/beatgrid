@@ -17,7 +17,7 @@ An offline, silent studio for Euclidean rhythms, cycle analysis, and MIDI and Li
 - Compare five curated polyrhythm ensembles plus the live workspace in the Polyrhythm and Phase Lab: shared LCM horizons, Booth canonical necklaces, evenness, coincidence, Hamming distance, per-onset syncopation, and exact Format-0 MIDI byte lengths.
 - Sweep every integer rotation of a voice against the rest of an ensemble, see the full coincidence and syncopation curve, flag in-phase maxima and hocket minima, and apply a rotation back to the lab or into the studio.
 - Export a digest-stamped polyrhythm brief as JSON, formula-safe CSV, or Markdown. One canonical payload is cached per state so the on-page SHA-256 fingerprint, JSON export, CSV provenance header, and Markdown footer always carry the same digest, with a tamper check to prove it.
-- Share or bookmark lab state through a strict `#bg=` URL hash (ensemble, tempo, voice, rotation) that fails closed on malformed input, and run the built-in self-test panel for SHA-256 vectors, Bjorklund invariants, Booth rotation invariance, and codec round-trips.
+- Share a partial lab bookmark through a strict `#bg=` URL hash that preserves only the ensemble ID, tempo, selected voice, and its rotation. It does not save live-workspace track patterns or other voices' rotations; use session JSON for a full studio snapshot. Malformed bookmarks fail closed. The built-in self-test panel checks SHA-256 vectors, Bjorklund invariants, Booth rotation invariance, and codec round-trips.
 
 ## Presets
 

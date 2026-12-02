@@ -265,13 +265,14 @@
         <button type="button" id="labJsonBtn" class="btn btn-ghost">Brief .json</button>
         <button type="button" id="labCsvBtn" class="btn btn-ghost">Brief .csv</button>
         <button type="button" id="labMdBtn" class="btn btn-ghost">Brief .md</button>
-        <button type="button" id="labLinkBtn" class="btn btn-ghost">Copy share link</button>
+        <button type="button" id="labLinkBtn" class="btn btn-ghost" title="Preserves only ensemble ID, tempo, selected voice, and its rotation. Does not save live track patterns or other voices' rotations.">Copy lab bookmark</button>
         <button type="button" id="labVerifyBtn" class="btn btn-ghost">Verify digest</button>
         <button type="button" id="labTamperBtn" class="btn btn-ghost">Tamper check</button>
       </div>
       <label class="field lab-share-field" for="labShareOut">
-        <span>Share link</span>
-        <input type="text" id="labShareOut" readonly spellcheck="false" placeholder="Copy share link fills this field">
+        <span>Partial lab bookmark</span>
+        <input type="text" id="labShareOut" readonly spellcheck="false" placeholder="Copy lab bookmark fills this field">
+        <span class="hint">Preserves only ensemble ID, tempo, selected voice, and its rotation. Live track patterns and other voices' rotations are not saved.</span>
       </label>
       <p id="labAuditStatus" class="hint" role="status" aria-live="polite"></p>
     </div>
