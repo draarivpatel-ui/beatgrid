@@ -2,7 +2,7 @@
 
 An offline, silent studio for Euclidean rhythms, cycle analysis, and MIDI and LilyPond file export. Open [index.html](index.html) directly in a browser. There is no build step, dependency install, audio playback, or network request from the application.
 
-**Live demo:** [https://aariv.me/beatgrid/](https://aariv.me/beatgrid/)
+**Live demo:** [https://aariv.xyz/beatgrid/](https://aariv.xyz/beatgrid/)
 
 ## What you can do
 
