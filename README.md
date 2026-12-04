@@ -4,6 +4,10 @@ An offline, silent studio for Euclidean rhythms, cycle analysis, and MIDI and Li
 
 **Live demo:** [https://aariv.xyz/beatgrid/](https://aariv.xyz/beatgrid/)
 
+## 30 second judge demo
+
+The first panel states the problem in one sentence and has a **Run 30s Judge Demo** button. One click runs the same rhythm engine that draws the studio and fills an `aria-live="polite"` proof card on a fixed schedule: the live session at 0 seconds, the cycle length of prime and binary period inputs at 8 seconds, and a sweep of voice 1 through every phase rotation at 16 seconds, followed by a verdict at 30 seconds. Press the button again to finish early. Every figure is computed at click time by `analyzePolyrhythm`; nothing is preset, the studio session is not modified, and nothing is saved.
+
 ## What you can do
 
 - Add up to eight voices from presets or editable pulse, length, rotation, and MIDI note settings.

@@ -1591,9 +1591,180 @@
     }
   }
 
+  /* ---------- judge demo ---------- */
+
+  /*
+   * One click runs the rhythm engine on three real inputs and reveals each
+   * result in the proof card on a fixed schedule. Nothing here is preset:
+   * every figure comes from R.analyzePolyrhythm on the live session, on two
+   * reference inputs, and on every phase rotation of the first voice. The
+   * studio session itself is never modified; the silent playhead is only
+   * borrowed for the duration of the run.
+   */
+  var DEMO_SECONDS = 30;
+  var DEMO_STAGE_SECONDS = [0, 8, 16];
+  var DEMO_REFERENCE = [
+    { name: 'prime periods 7, 11 and 13', tracks: [
+      { name: 'Prime seven', pulses: 3, steps: 7 },
+      { name: 'Prime eleven', pulses: 5, steps: 11 },
+      { name: 'Prime thirteen', pulses: 6, steps: 13 }
+    ] },
+    { name: 'binary periods 4, 8 and 16', tracks: [
+      { name: 'Quarter grid', pulses: 2, steps: 4 },
+      { name: 'Tresillo', pulses: 3, steps: 8 },
+      { name: 'Five in sixteen', pulses: 5, steps: 16 },
+      { name: 'Single sixteenth', pulses: 1, steps: 16 }
+    ] }
+  ];
+  var demo = { running: false, timer: 0, elapsed: 0, shown: 0, report: null, startedPlay: false };
+
+  function demoSession() {
+    if (!state.analysis) throw new Error('the session settings are invalid');
+    var a = state.analysis;
+    return { voices: a.tracks.length, cycle: a.cycleSteps, seconds: a.cycleSeconds, bpm: a.bpm, hits: a.coincidenceCount, density: a.coincidenceDensity };
+  }
+
+  function demoReference() {
+    return DEMO_REFERENCE.map(function (ref) {
+      var a = R.analyzePolyrhythm(ref.tracks, state.bpm);
+      return { name: ref.name, cycle: a.cycleSteps, hits: a.coincidenceCount };
+    });
+  }
+
+  function demoPhaseSweep() {
+    var tracks = toEngineTracks();
+    if (!tracks.length) throw new Error('the session has no voices');
+    var first = tracks[0];
+    var pattern = first.manual ? first.manual.slice() : R.euclideanRhythm(first.pulses, first.steps, first.rotation);
+    var phases = pattern.length;
+    if (phases < 2) return { name: first.name, phases: phases, counts: [state.analysis.coincidenceCount] };
+    var counts = pattern.map(function (unused, rotation) {
+      var copy = tracks.slice();
+      copy[0] = { name: first.name, note: first.note, channel: first.channel, velocity: first.velocity, pattern: R.rotateVector(pattern, rotation), formula: 'Rotation ' + rotation };
+      return R.analyzePolyrhythm(copy, state.bpm).coincidenceCount;
+    });
+    return { name: first.name, phases: phases, counts: counts };
+  }
+
+  function demoCompute() {
+    var started = performance.now();
+    var report = {};
+    try { report.session = demoSession(); } catch (error) { report.session = null; report.sessionError = error.message; }
+    try { report.reference = demoReference(); } catch (error) { report.reference = null; }
+    try { report.sweep = report.session ? demoPhaseSweep() : null; } catch (error) { report.sweep = null; }
+    report.ms = performance.now() - started;
+    return report;
+  }
+
+  function demoStageText(index, report) {
+    if (index === 0) {
+      var s = report.session;
+      if (!s) return { error: true, label: 'This session', text: 'Not solving (' + report.sessionError + '). Correct the session settings, then run the demo again.' };
+      return { label: 'This session', text: s.voices + ' voices realign after ' + s.cycle + ' steps, which is ' + fmt(s.seconds, 2) + ' s at ' + s.bpm + ' BPM, with ' + s.hits + ' shared hits (' + fmt(s.density * 100, 1) + '% of the cycle).' };
+    }
+    if (index === 1) {
+      var refs = report.reference;
+      if (!refs) return { error: true, label: 'Cycle length', text: 'The reference inputs could not be analyzed.' };
+      return { label: 'Cycle length', text: 'Voices with ' + refs[0].name + ' need ' + refs[0].cycle + ' steps to realign. Voices with ' + refs[1].name + ' realign every ' + refs[1].cycle + ' steps, ' + fmt(refs[0].cycle / refs[1].cycle, 1) + ' times sooner.' };
+    }
+    var sweep = report.sweep;
+    if (!sweep) return { error: true, label: 'Phase rotation', text: 'The phase sweep could not run on this session.' };
+    if (sweep.phases < 2) return { label: 'Phase rotation', text: 'Voice 1 (' + sweep.name + ') has a single step, so there is no phase to rotate.' };
+    var min = Math.min.apply(null, sweep.counts);
+    var max = Math.max.apply(null, sweep.counts);
+    if (min === max) return { label: 'Phase rotation', text: 'Turning voice 1 (' + sweep.name + ') through its ' + sweep.phases + ' phases keeps ' + min + ' shared hits in every phase.' };
+    return { label: 'Phase rotation', text: 'Turning voice 1 (' + sweep.name + ') through its ' + sweep.phases + ' phases moves shared hits between ' + min + ' and ' + max + '; phase ' + sweep.counts.indexOf(min) + ' interleaves the most and phase ' + sweep.counts.indexOf(max) + ' locks the most.' };
+  }
+
+  function demoVerdictText(report) {
+    var s = report.session;
+    if (!s) return 'Verdict: the studio session is not solving, so no cycle can be reported. Fix the session settings and run again.';
+    var text = 'Verdict: ' + s.voices + ' voices realign after ' + s.cycle + ' steps (' + fmt(s.seconds, 2) + ' s at ' + s.bpm + ' BPM) with ' + s.hits + ' shared hits';
+    var sweep = report.sweep;
+    if (sweep && sweep.phases > 1) {
+      var min = Math.min.apply(null, sweep.counts);
+      var max = Math.max.apply(null, sweep.counts);
+      text += min === max ? '; rotating voice 1 leaves that count unchanged at ' + min : '; rotating voice 1 alone moves that count between ' + min + ' and ' + max;
+    }
+    return text + '. Every figure was computed by the rhythm engine in ' + fmt(report.ms, 1) + ' ms.';
+  }
+
+  function demoAppendRow(label, text, className) {
+    var row = el('dl', { className: 'demo-row' + (className ? ' ' + className : '') });
+    row.appendChild(el('dt', {}, label));
+    row.appendChild(el('dd', {}, text));
+    $('demoProof').appendChild(row);
+  }
+
+  function demoReveal(limit) {
+    while (demo.shown < DEMO_STAGE_SECONDS.length && limit >= DEMO_STAGE_SECONDS[demo.shown]) {
+      var stage = demoStageText(demo.shown, demo.report);
+      demoAppendRow((demo.shown + 1) + '. ' + stage.label, stage.text, stage.error ? 'is-error' : '');
+      demo.shown++;
+    }
+  }
+
+  function demoSetRunning(running) {
+    demo.running = running;
+    $('judgeDemoBtn').textContent = running ? 'Finish demo now' : 'Run 30s Judge Demo';
+    $('demoProgress').hidden = !running && demo.elapsed === 0;
+  }
+
+  function demoStatus(message) {
+    var node = $('demoStatus');
+    if (node) node.textContent = message;
+  }
+
+  function demoTick() {
+    if (!demo.running) return;
+    demo.elapsed += 1;
+    $('demoProgress').value = String(Math.min(DEMO_SECONDS, demo.elapsed));
+    demoReveal(demo.elapsed);
+    if (demo.elapsed >= DEMO_SECONDS) demoFinish(true);
+    else demo.timer = setTimeout(demoTick, 1000);
+  }
+
+  function demoFinish(onTime) {
+    clearTimeout(demo.timer);
+    demoSetRunning(false);
+    demoReveal(DEMO_SECONDS);
+    demoAppendRow('Verdict', demoVerdictText(demo.report), 'is-verdict');
+    demoStatus(onTime ? 'Demo finished on schedule at 30 s.' : 'Demo finished early at ' + demo.elapsed + ' s.');
+    $('demoProgress').value = String(DEMO_SECONDS);
+    if (demo.startedPlay) {
+      stopPlay();
+      demo.startedPlay = false;
+    }
+  }
+
+  function demoStart() {
+    clearTimeout(demo.timer);
+    demo.report = demoCompute();
+    demo.elapsed = 0;
+    demo.shown = 0;
+    var card = $('demoProof');
+    clear(card);
+    card.appendChild(el('p', { className: 'demo-proof-title' }, 'Proof card, computed by the rhythm engine for this run'));
+    card.appendChild(el('p', { className: 'demo-status', id: 'demoStatus' }, 'Demo running: stage 1 of 3 shown.'));
+    demoReveal(0);
+    $('demoProgress').value = '0';
+    demoSetRunning(true);
+    if (demo.report.session && !play.on) {
+      startPlay();
+      demo.startedPlay = true;
+    }
+    demo.timer = setTimeout(demoTick, 1000);
+  }
+
+  function demoToggle() {
+    if (demo.running) demoFinish(false);
+    else demoStart();
+  }
+
   /* ---------- wiring ---------- */
 
   function wire() {
+    $('judgeDemoBtn').addEventListener('click', demoToggle);
     $('importSessionBtn').addEventListener('click', importSession);
     $('exportSessionBtn').addEventListener('click', function () {
       if (!state.analysis) return;

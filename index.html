@@ -45,6 +45,24 @@
 
 <main id="workspace" class="workspace" tabindex="-1">
 
+  <!-- Judge demo: the problem in one sentence, a one-click run of the real engine, and its proof card -->
+  <section class="panel demo-hero" aria-labelledby="demoHeading">
+    <div class="demo-lead">
+      <h2 id="demoHeading">Know where every layer lands before you play a note</h2>
+      <p class="demo-problem">
+        When drum voices cycle at different step lengths, nobody can hear where they will land together, so producers and students guess at polyrhythms instead of understanding them; BeatGrid computes the shared cycle, every coincident hit, and each phase rotation, then exports the result to MIDI and LilyPond.
+      </p>
+      <div class="demo-actions">
+        <button type="button" id="judgeDemoBtn" class="btn btn-primary" aria-describedby="demoNote">Run 30s Judge Demo</button>
+        <span class="hint" id="demoNote">Runs the rhythm engine on this session in 30 seconds. Press the button again to finish early.</span>
+        <progress id="demoProgress" class="demo-progress" max="30" value="0" aria-label="Seconds of the demo elapsed" hidden></progress>
+      </div>
+    </div>
+    <div class="demo-proof" id="demoProof" aria-live="polite">
+      <p class="demo-idle" id="demoIdle">Proof card: no run yet. Run the demo to see the cycle length, coincident hits, and phase sweep computed by the same engine that draws the studio below.</p>
+    </div>
+  </section>
+
   <!-- Global controls: one row above everything it scopes -->
   <section class="panel controls" aria-labelledby="controlsHeading">
     <div class="panel-head">
