@@ -1,0 +1,13 @@
+{
+  "name": "beatgrid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Silent Euclidean rhythm generator, polymetric phase analyzer, Standard MIDI File compiler, and LilyPond score studio.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
